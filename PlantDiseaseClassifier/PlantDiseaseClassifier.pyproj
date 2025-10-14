@@ -45,6 +45,8 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="PlantDiseaseClassifier\static\images\cropshield-logo-orig.png" />
+    <Content Include="PlantDiseaseClassifier\static\images\cropshield.png" />
+    <Content Include="PlantDiseaseClassifier\static\images\plant-bg-primary.jpg" />
     <Content Include="PlantDiseaseClassifier\static\model\plant_model_test_conv_output_3.keras" />
     <Content Include="PlantDiseaseClassifier\static\test_images\AppleCedarRust1.JPG" />
     <Content Include="PlantDiseaseClassifier\static\test_images\AppleCedarRust2.JPG" />
