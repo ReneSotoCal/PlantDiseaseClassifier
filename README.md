@@ -1,128 +1,154 @@
+# PlantDiseaseClassifier
 
-# AgriViision AI – Plant Disease Classification API
+PlantDiseaseClassifier is a Flask-based image classification API that predicts crop leaf diseases from uploaded images using a trained TensorFlow/Keras model. The project packages model inference behind a clean HTTP endpoint and includes OpenAPI-powered interactive documentation for quick testing and integration.
 
-**AgriViision AI** is a RESTful API built with **Flask** and **APIFlask** that allows users to classify images of crop leaves to detect diseases or pests. The API is designed for integration into web or mobile applications, providing AI-powered plant health insights.
+## Project Overview
 
----
+This repository demonstrates an end-to-end applied machine learning backend workflow:
 
-## 🌿 Features
+- serving a deep learning model through a web API,
+- preprocessing user-uploaded images for inference,
+- mapping model outputs to human-readable plant and disease labels,
+- returning standardized prediction results for client applications.
 
-* Classify crop leaves into plant-specific diseases.
-* Supports multiple crop models (expandable for different plant types).
-* Returns structured JSON output with plant type, disease, and confidence score.
-* Ready for integration with front-end apps like Next.js or mobile clients.
+The API is configured with CORS support and is suitable for integration with web dashboards, mobile apps, or data collection tools focused on plant health monitoring.
 
----
+## Key Features
 
-## 🚀 Quick Start
+- **REST API for inference** via `POST /classify`.
+- **Interactive API docs** provided by APIFlask at `/docs`.
+- **TensorFlow/Keras model loading** at application startup.
+- **Image preprocessing pipeline** (resize, array conversion, normalization).
+- **Class label decoding** from `classes.txt` into plant and disease names.
+- **Structured JSON response** including predicted plant, disease, and confidence.
 
-### 1. Clone the repository
+## Tech Stack
+
+- **Backend:** Flask, APIFlask
+- **ML Inference:** TensorFlow, Keras, NumPy
+- **Runtime:** Python 3.10+
+
+## Repository Structure
+
+```text
+PlantDiseaseClassifier/
+├── README.md
+├── PlantDiseaseClassifier.sln
+└── PlantDiseaseClassifier/
+    ├── requirements.txt
+    ├── runserver.py
+    └── PlantDiseaseClassifier/
+        ├── __init__.py
+        ├── views.py
+        └── static/
+            ├── class_labels/
+            │   └── classes.txt
+            ├── model/
+            │   └── plant_model_0.keras
+            └── test_images/
+```
+
+## How It Works
+
+1. A client uploads an image file to `POST /classify`.
+2. The API reads and resizes the image to **224 × 224**.
+3. Pixel values are normalized (`/255.0`) and passed to the loaded Keras model.
+4. The highest-confidence class index is selected.
+5. The index is mapped to `(plant, disease)` labels from `classes.txt`.
+6. The API returns prediction metadata as JSON.
+
+## Getting Started
+
+### 1) Clone the repository
 
 ```bash
-git clone https://github.com/ReneSotoCal/PlantDiseaseClassifier.git
+git clone <your-repo-url>
 cd PlantDiseaseClassifier
 ```
 
-### 2. Create a virtual environment
+### 2) Create and activate a virtual environment
 
 ```bash
-python -m venv venv
-# On Windows
-venv\Scripts\activate
-# On macOS/Linux
-source venv/bin/activate
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+# macOS/Linux
+source .venv/bin/activate
 ```
 
-### 3. Install dependencies
+### 3) Install dependencies
 
 ```bash
-pip install -r requirements.txt
+pip install -r PlantDiseaseClassifier/requirements.txt
 ```
 
----
-
-## 🖥 Running the API
+### 4) Run the API
 
 ```bash
-python runserver.py
+python PlantDiseaseClassifier/runserver.py
 ```
 
-* Default host: `localhost`
-* Default port: `5555`
+Default runtime settings:
 
-After starting, the Swagger UI is available at:
+- **Host:** `localhost`
+- **Port:** `5555`
 
-```
-http://localhost:5555/docs
-```
+Interactive docs:
 
----
+- `http://localhost:5555/docs`
 
-## 📦 API Endpoints
+## API Reference
 
-### **POST /classify**
+### `POST /classify`
 
-Classify an uploaded image.
+Classifies a plant-leaf image and returns the predicted plant, disease, and confidence.
 
-**Request (multipart/form-data):**
+**Request**
 
-| Parameter | Type | Description                   |
-| --------- | ---- | ----------------------------- |
-| file      | File | Image of crop leaf (required) |
+- Content type: `multipart/form-data`
+- Field: `file` (required)
 
-**Response (JSON):**
-
-```json
-{
-  "plant": "Apple",
-  "disease": "Cedar Rust",
-  "confidence": 0.8745
-}
-```
-
-* `plant`: Detected crop name
-* `disease`: Detected disease or "healthy"
-* `confidence`: Prediction probability as float (0–1)
-
----
-
-## 🧪 Testing
-
-* Use Swagger UI (`/docs`) to test endpoints interactively.
-* You can also test with `curl`:
+**Example cURL**
 
 ```bash
 curl -X POST "http://localhost:5555/classify" \
   -H "accept: application/json" \
-  -F "file=@AppleCedarRust3.JPG;type=image/jpeg"
+  -F "file=@PlantDiseaseClassifier/PlantDiseaseClassifier/static/test_images/AppleCedarRust1.JPG;type=image/jpeg"
 ```
 
+**Example Response**
+
+```json
+{
+  "plant": "Apple",
+  "disease": "Cedar apple rust",
+  "confidence": "98.34%"
+}
+```
+
+## Model and Labels
+
+- The API currently loads model weights from:
+  - `PlantDiseaseClassifier/PlantDiseaseClassifier/static/model/plant_model_0.keras`
+- Class names are read from:
+  - `PlantDiseaseClassifier/PlantDiseaseClassifier/static/class_labels/classes.txt`
+
+If you retrain or replace the model, ensure label ordering in `classes.txt` matches the model output index order.
+
+## Development Notes
+
+- The app instance and API metadata are configured in `__init__.py`.
+- Routes and inference logic are implemented in `views.py`.
+- The development entry point is `runserver.py`.
+
+## Potential Next Improvements
+
+- Add request validation for file type and max upload size.
+- Return top-k predictions for richer UI experiences.
+- Introduce unit/integration tests for inference endpoint behavior.
+- Add model versioning and health-check endpoints.
+- Containerize with Docker for consistent deployment.
+
 ---
 
-## ⚙️ Adding Crop-Specific Models
-
-1. Save your trained model in `static/model/` (e.g., `tomato_model.keras`).
-2. Update `views.py` to load the appropriate model based on crop classification.
-3. Ensure a `classes.txt` file exists in `static/class_labels/` for label mapping.
-
----
-
-## 🔧 Requirements
-
-* Python 3.10+ (recommended)
-* Flask 3.1+
-* APIFlask 0.14+
-* TensorFlow 2.10+
-* Numpy 1.26.4+
-
-*(See `requirements.txt` for full list.)*
-
----
-
-## 🌟 Future Features
-
-* Expand to multiple crops with separate models.
-* Enable users to contribute new images for model training.
-* New image validation for enhanced data collection.
-* Crop health dashboard integration.
-* Mobile and web client integration.
+If you built this project as part of your AI/ML portfolio: great work—this is a strong example of deploying machine learning into a practical API workflow.
